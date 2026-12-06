@@ -31,4 +31,6 @@ The project uses Expo SDK 57. Expo Go on an iPhone only supports the newest SDK,
 
 ## Screenshots
 
-Coming soon.
+![Home in light mode](docs/home-light.png)
+
+![Home in dark mode](docs/home-dark.png)
