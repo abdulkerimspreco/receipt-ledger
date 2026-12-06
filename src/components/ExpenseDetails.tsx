@@ -1,14 +1,20 @@
-import { Spacing } from "@/constants/theme";
+import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import type { Expense } from "@/types";
-import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ExpenseDetailsProps = {
   expense: Expense;
 };
 
-function Row({ label, value }: { label: string; value: string }) {
+type RowProps = {
+  label: string;
+  value: string;
+};
+
+function Row({ label, value }: RowProps) {
   const theme = useTheme();
 
   return (
@@ -27,18 +33,25 @@ export default function ExpenseDetails({ expense }: ExpenseDetailsProps) {
     <ScrollView
       contentContainerStyle={{ paddingBottom: Spacing.lg + insets.bottom }}
     >
-      <Image source={{ uri: expense.photoUrl }} style={styles.photo} />
-      <View style={styles.body}>
-        <Text style={[styles.total, { color: theme.text }]}>
-          {expense.total.toFixed(2)} KM
-        </Text>
-        <Text style={[styles.merchant, { color: theme.text }]}>
-          {expense.merchant}
-        </Text>
-        <View style={styles.rows}>
-          <Row label="Date" value={expense.date} />
-          <Row label="Category" value={expense.category} />
-          {expense.note ? <Row label="Note" value={expense.note} /> : null}
+      <View style={styles.content}>
+        <Image
+          contentFit="cover"
+          transition={200}
+          source={{ uri: expense.photoUrl }}
+          style={styles.photo}
+        />
+        <View style={styles.body}>
+          <Text style={[styles.merchant, { color: theme.text }]}>
+            {expense.merchant}
+          </Text>
+          <Text style={[styles.total, { color: theme.primary }]}>
+            {expense.total.toFixed(2)} KM
+          </Text>
+          <View style={styles.rows}>
+            <Row label="Date" value={expense.date} />
+            <Row label="Category" value={expense.category} />
+            {expense.note ? <Row label="Note" value={expense.note} /> : null}
+          </View>
         </View>
       </View>
     </ScrollView>
@@ -46,15 +59,24 @@ export default function ExpenseDetails({ expense }: ExpenseDetailsProps) {
 }
 
 const styles = StyleSheet.create({
-  photo: { width: "100%", height: 260 },
-  body: { padding: 16, gap: 4 },
-  total: { fontSize: 32, fontWeight: "700" },
-  merchant: { fontSize: 18, fontWeight: "600" },
-  rows: { marginTop: 16 },
+  content: { width: "100%", maxWidth: 600, alignSelf: "center" },
+  photo: { width: "100%", aspectRatio: 16 / 9, borderRadius: Radius.md },
+  body: { padding: Spacing.md, gap: Spacing.xs },
+  merchant: { fontSize: FontSize.hero, fontWeight: "700" },
+  total: { fontSize: FontSize.title, fontWeight: "700" },
+  rows: { marginTop: Spacing.md },
   row: {
-    paddingVertical: 12,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: Spacing.md,
+    paddingVertical: Spacing.md,
     borderBottomWidth: 1,
   },
-  label: { fontSize: 12, textTransform: "uppercase" },
-  value: { fontSize: 16, marginTop: 2, textTransform: "capitalize" },
+  label: { fontSize: FontSize.caption, textTransform: "uppercase" },
+  value: {
+    flexShrink: 1,
+    textAlign: "right",
+    fontSize: FontSize.body,
+    textTransform: "capitalize",
+  },
 });
