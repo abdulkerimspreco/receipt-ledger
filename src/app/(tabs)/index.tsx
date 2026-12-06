@@ -1,6 +1,8 @@
 import CategoryChips, { type CategoryFilter } from "@/components/CategoryChips";
 import ExpenseCard from "@/components/ExpenseCard";
 import MonthCard from "@/components/MonthCard";
+import SummaryRow from "@/components/SummaryRow";
+import { Spacing } from "@/constants/theme";
 import { expenses } from "@/data/expenses";
 import { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
@@ -54,6 +56,7 @@ export default function Index() {
         onPrev={() => shift(-1)}
         onNext={() => shift(1)}
       />
+      <SummaryRow expenses={visibleExpenses} />
       <CategoryChips selected={category} onSelect={setCategory} />
       {visibleExpenses.map((expense) => (
         <ExpenseCard key={expense.id} expense={expense} />
@@ -63,5 +66,5 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 12 },
+  content: { padding: Spacing.md, gap: Spacing.md },
 });
