@@ -1,4 +1,5 @@
 import CategoryChips, { type CategoryFilter } from "@/components/CategoryChips";
+import EmptyState from "@/components/EmptyState";
 import ExpenseCard from "@/components/ExpenseCard";
 import MonthCard from "@/components/MonthCard";
 import SummaryRow from "@/components/SummaryRow";
@@ -82,13 +83,26 @@ export default function Index() {
         </View>
       }
       ListHeaderComponentStyle={styles.headerSpacing}
+      ListEmptyComponent={
+        category === "all" ? (
+          <EmptyState
+            title={`No expenses in ${MONTHS[month]}`}
+            message="Your expenses will appear here."
+          />
+        ) : (
+          <EmptyState
+            title={`No ${category} expenses`}
+            message="Choose another category."
+          />
+        )
+      }
       contentContainerStyle={styles.content}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: Spacing.md },
+  content: { flexGrow: 1, padding: Spacing.md },
   header: { gap: Spacing.md },
   headerSpacing: { marginBottom: Spacing.md },
   columns: { gap: Spacing.md },
