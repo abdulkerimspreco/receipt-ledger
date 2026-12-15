@@ -9,7 +9,7 @@ npm install
 npx expo start
 ```
 
-The project uses Expo SDK 57. Expo Go on an iPhone only supports the newest SDK, so run it in the iOS Simulator (press `i`) or on Android (press `a`).
+The project uses Expo SDK 58, which matches the current Expo Go app. Scan the QR code with Expo Go on your phone, or press `i` for the iOS Simulator or `a` for Android.
 
 ## Features
 

@@ -23,8 +23,12 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: "Expenses",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="receipt-outline" color={color} size={size} />
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="receipt-outline"
+              color={focused ? theme.primary : theme.muted}
+              size={size}
+            />
           ),
         }}
       />
@@ -32,8 +36,12 @@ export default function TabsLayout() {
         name="stats"
         options={{
           title: "Stats",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="stats-chart-outline" color={color} size={size} />
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="stats-chart-outline"
+              color={focused ? theme.primary : theme.muted}
+              size={size}
+            />
           ),
         }}
       />
@@ -41,8 +49,12 @@ export default function TabsLayout() {
         name="settings"
         options={{
           title: "Settings",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" color={color} size={size} />
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="settings-outline"
+              color={focused ? theme.primary : theme.muted}
+              size={size}
+            />
           ),
         }}
       />
