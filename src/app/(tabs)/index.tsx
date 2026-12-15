@@ -2,11 +2,20 @@ import CategoryChips, { type CategoryFilter } from "@/components/CategoryChips";
 import EmptyState from "@/components/EmptyState";
 import ExpenseCard from "@/components/ExpenseCard";
 import MonthCard from "@/components/MonthCard";
+import PrimaryButton from "@/components/PrimaryButton";
 import SummaryRow from "@/components/SummaryRow";
 import { Spacing } from "@/constants/theme";
-import { expenses } from "@/data/expenses";
-import { useState } from "react";
-import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
+import { fetchExpenses } from "@/data/api";
+import { useTheme } from "@/hooks/use-theme";
+import type { Expense } from "@/types";
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 
 const MONTHS = [
   "January",
@@ -23,14 +32,38 @@ const MONTHS = [
   "December",
 ];
 
+type Status = "loading" | "error" | "ready";
+
 function ItemSeparator() {
   return <View style={styles.separator} />;
 }
 
 export default function Index() {
+  const theme = useTheme();
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [status, setStatus] = useState<Status>("loading");
+  const [attempt, setAttempt] = useState(0);
   const [year, setYear] = useState(() => new Date().getFullYear());
   const [month, setMonth] = useState(() => new Date().getMonth());
   const { width } = useWindowDimensions();
+
+  useEffect(() => {
+    let ignore = false;
+
+    fetchExpenses()
+      .then((data) => {
+        if (ignore) return;
+        setExpenses(data);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!ignore) setStatus("error");
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [attempt]);
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = Math.floor(
@@ -59,6 +92,46 @@ export default function Index() {
     } else setMonth(next);
   }
 
+  function retry() {
+    setStatus("loading");
+    setAttempt((a) => a + 1);
+  }
+
+  function renderEmpty() {
+    if (status === "loading") {
+      return (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.primary} />
+        </View>
+      );
+    }
+    if (status === "error") {
+      return (
+        <View style={styles.center}>
+          <EmptyState
+            title="Could not load expenses"
+            message="Check your connection and try again."
+          />
+          <PrimaryButton label="Try again" onPress={retry} />
+        </View>
+      );
+    }
+    if (category === "all") {
+      return (
+        <EmptyState
+          title={`No expenses in ${MONTHS[month]}`}
+          message="Your expenses will appear here."
+        />
+      );
+    }
+    return (
+      <EmptyState
+        title={`No ${category} expenses`}
+        message="Choose another category."
+      />
+    );
+  }
+
   return (
     <FlatList
       key={columns}
@@ -83,19 +156,7 @@ export default function Index() {
         </View>
       }
       ListHeaderComponentStyle={styles.headerSpacing}
-      ListEmptyComponent={
-        category === "all" ? (
-          <EmptyState
-            title={`No expenses in ${MONTHS[month]}`}
-            message="Your expenses will appear here."
-          />
-        ) : (
-          <EmptyState
-            title={`No ${category} expenses`}
-            message="Choose another category."
-          />
-        )
-      }
+      ListEmptyComponent={renderEmpty()}
       contentContainerStyle={styles.content}
     />
   );
@@ -107,4 +168,5 @@ const styles = StyleSheet.create({
   headerSpacing: { marginBottom: Spacing.md },
   columns: { gap: Spacing.md },
   separator: { height: Spacing.md },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
 });
