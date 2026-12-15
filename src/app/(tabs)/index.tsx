@@ -5,12 +5,7 @@ import SummaryRow from "@/components/SummaryRow";
 import { Spacing } from "@/constants/theme";
 import { expenses } from "@/data/expenses";
 import { useState } from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
 
 const MONTHS = [
   "January",
@@ -26,6 +21,10 @@ const MONTHS = [
   "November",
   "December",
 ];
+
+function ItemSeparator() {
+  return <View style={styles.separator} />;
+}
 
 export default function Index() {
   const [year, setYear] = useState(() => new Date().getFullYear());
@@ -60,29 +59,38 @@ export default function Index() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <MonthCard
-        monthLabel={`${MONTHS[month]} ${year}`}
-        expenses={monthExpenses}
-        onPrev={() => shift(-1)}
-        onNext={() => shift(1)}
-      />
-      <SummaryRow expenses={visibleExpenses} />
-      <CategoryChips selected={category} onSelect={setCategory} />
-      <View style={styles.grid}>
-        {visibleExpenses.map((expense) => (
-          <ExpenseCard
-            key={expense.id}
-            expense={expense}
-            style={{ width: cardWidth }}
+    <FlatList
+      key={columns}
+      data={visibleExpenses}
+      keyExtractor={(expense) => expense.id}
+      numColumns={columns}
+      columnWrapperStyle={columns > 1 ? styles.columns : undefined}
+      renderItem={({ item }) => (
+        <ExpenseCard expense={item} style={{ width: cardWidth }} />
+      )}
+      ItemSeparatorComponent={ItemSeparator}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <MonthCard
+            monthLabel={`${MONTHS[month]} ${year}`}
+            expenses={monthExpenses}
+            onPrev={() => shift(-1)}
+            onNext={() => shift(1)}
           />
-        ))}
-      </View>
-    </ScrollView>
+          <SummaryRow expenses={visibleExpenses} />
+          <CategoryChips selected={category} onSelect={setCategory} />
+        </View>
+      }
+      ListHeaderComponentStyle={styles.headerSpacing}
+      contentContainerStyle={styles.content}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: Spacing.md, gap: Spacing.md },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.md },
+  content: { padding: Spacing.md },
+  header: { gap: Spacing.md },
+  headerSpacing: { marginBottom: Spacing.md },
+  columns: { gap: Spacing.md },
+  separator: { height: Spacing.md },
 });
