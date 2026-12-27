@@ -43,6 +43,7 @@ export default function Index() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [status, setStatus] = useState<Status>("loading");
   const [attempt, setAttempt] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const [year, setYear] = useState(() => new Date().getFullYear());
   const [month, setMonth] = useState(() => new Date().getMonth());
   const { width } = useWindowDimensions();
@@ -95,6 +96,18 @@ export default function Index() {
   function retry() {
     setStatus("loading");
     setAttempt((a) => a + 1);
+  }
+
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      setExpenses(await fetchExpenses());
+      setStatus("ready");
+    } catch {
+      // Keep the items that are already on screen.
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   function renderEmpty() {
@@ -157,6 +170,8 @@ export default function Index() {
       }
       ListHeaderComponentStyle={styles.headerSpacing}
       ListEmptyComponent={renderEmpty()}
+      refreshing={refreshing}
+      onRefresh={refresh}
       contentContainerStyle={styles.content}
     />
   );
